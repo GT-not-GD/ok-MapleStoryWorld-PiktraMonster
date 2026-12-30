@@ -1,0 +1,6 @@
+﻿[2026-12-30 18:36:36] === sync run start ===
+[2026-12-30 18:36:36] git found
+[2026-12-30 18:36:36] [OK] repo exists
+[2026-12-30 18:36:36] [INIT] adding remote origin...
+[2026-12-30 18:36:36] remote added
+[2026-12-30 18:36:36] [ADD] staging all files (first run may take a moment)...

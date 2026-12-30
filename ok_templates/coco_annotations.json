@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "id": 1,
+      "file_name": "0.png",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "annotations": [],
+  "categories": []
+}

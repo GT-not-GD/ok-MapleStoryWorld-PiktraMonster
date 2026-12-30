@@ -1,0 +1,196 @@
+{
+ "map": "unknown",
+ "alias": "unknown",
+ "built": "2026-12-30 17:24:38",
+ "platforms": [
+  {
+   "id": "P1",
+   "y": 146.0,
+   "y_screen": 146.0,
+   "x0": 194.0,
+   "x1": 438.0,
+   "samples": 10
+  },
+  {
+   "id": "P2",
+   "y": 301.0,
+   "y_screen": 146,
+   "x0": 637.0,
+   "x1": 637.0,
+   "samples": 1
+  },
+  {
+   "id": "P3",
+   "y": 358.0,
+   "y_screen": 146,
+   "x0": 839.0,
+   "x1": 1253.0,
+   "samples": 3
+  },
+  {
+   "id": "P4",
+   "y": 425.0,
+   "y_screen": 146,
+   "x0": 1472.0,
+   "x1": 1472.0,
+   "samples": 1
+  },
+  {
+   "id": "P5",
+   "y": 491.0,
+   "y_screen": 146,
+   "x0": 1554.0,
+   "x1": 1554.0,
+   "samples": 1
+  },
+  {
+   "id": "P6",
+   "y": 602.0,
+   "y_screen": 146,
+   "x0": 1742.0,
+   "x1": 1742.0,
+   "samples": 1
+  },
+  {
+   "id": "P7",
+   "y": 698.0,
+   "y_screen": 146,
+   "x0": 1845.0,
+   "x1": 2015.0,
+   "samples": 3
+  },
+  {
+   "id": "P8",
+   "y": 965.0,
+   "y_screen": 146.0,
+   "x0": 1297.0,
+   "x1": 1341.0,
+   "samples": 6
+  },
+  {
+   "id": "P9",
+   "y": 1118.0,
+   "y_screen": 146,
+   "x0": 1139.0,
+   "x1": 1139.0,
+   "samples": 1
+  },
+  {
+   "id": "P10",
+   "y": 1188.0,
+   "y_screen": 149,
+   "x0": 911.0,
+   "x1": 911.0,
+   "samples": 1
+  },
+  {
+   "id": "P11",
+   "y": 1249.0,
+   "y_screen": 149,
+   "x0": 363.0,
+   "x1": 2733.0,
+   "samples": 51
+  },
+  {
+   "id": "P12",
+   "y": 1760.0,
+   "y_screen": 660.0,
+   "x0": 1456.0,
+   "x1": 3554.0,
+   "samples": 2
+  },
+  {
+   "id": "P13",
+   "y": 1846.0,
+   "y_screen": 746,
+   "x0": 1241.0,
+   "x1": 1242.0,
+   "samples": 5
+  }
+ ],
+ "ropes": [
+  {
+   "id": "R1",
+   "x": 701.0,
+   "y_top": 814.0,
+   "y_bot": 1075.0,
+   "bottom_plat": "P9",
+   "top_plat": "P8",
+   "grab_fail": false
+  },
+  {
+   "id": "R2",
+   "x": 1106.0,
+   "y_top": 344.0,
+   "y_bot": 441.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R3",
+   "x": 1925.5,
+   "y_top": 714.0,
+   "y_bot": 818.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R4",
+   "x": 2004.0,
+   "y_top": 1201.0,
+   "y_bot": 1298.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R5",
+   "x": 2357.5,
+   "y_top": 1099.0,
+   "y_bot": 1382.0,
+   "bottom_plat": "P11",
+   "top_plat": "P10",
+   "grab_fail": false
+  }
+ ],
+ "edges": [
+  {
+   "from": "P9",
+   "to": "P8",
+   "type": "rope",
+   "x": 701.0,
+   "dir": 0,
+   "rope": "R1",
+   "verified": true
+  },
+  {
+   "from": "P8",
+   "to": "P9",
+   "type": "rope_down",
+   "x": 701.0,
+   "dir": 0,
+   "rope": "R1",
+   "verified": false
+  },
+  {
+   "from": "P11",
+   "to": "P10",
+   "type": "rope",
+   "x": 2357.5,
+   "dir": 0,
+   "rope": "R5",
+   "verified": true
+  },
+  {
+   "from": "P10",
+   "to": "P11",
+   "type": "rope_down",
+   "x": 2357.5,
+   "dir": 0,
+   "rope": "R5",
+   "verified": false
+  }
+ ]
+}
