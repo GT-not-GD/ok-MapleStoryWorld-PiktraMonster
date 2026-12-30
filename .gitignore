@@ -11,3 +11,4 @@ maps_out/
 assets/templates/
 cache/
 *.log
+sync_log.txt

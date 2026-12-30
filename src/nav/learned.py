@@ -21,6 +21,7 @@ ROPE_X_TOL = 45      # 绳 x 聚类容差
 ROPE_Y_TOL = 160     # 绳端点 ↔ 平台带吸附距离
 JUMP_MAX_DY = 270    # 二段跳可达高度上限（world y 差，下→上）
 FALL_MIN_DY = 60     # 判定"掉落换层"的最小 y 差
+CHAIN_FALL_DY = 40   # 链式边阈值（标记粗定位 y 误差 ±50px，比 FALL_MIN_DY 宽松）
 GROUND_MIN = 5       # 一段连续地面点最少帧数（才算稳定站立）
 EDGE_DEDUPE_PX = 120  # 边去重的 x 粒度
 
@@ -193,26 +194,57 @@ def build_map(track, rope_obs, name='unknown', alias='unknown'):
                     add_edge(lo['id'], hi['id'], 'jump',
                              x=(ov0 + ov1) / 2, verified=False)
 
+    # 3.5 链式转移边：按时间顺序相邻两次落地分属不同带（中途全为 air/rope）
+    #     → 下行掉落边。真实数据教训：快速下降时每层只踩 1-3 帧，原来的
+    #     GROUND_MIN=5 连续段规则漏掉全部下落边 → 图不连通。
+    last_band = None
+    tail_pts = []
+    for p in grounds:
+        b = band_by_y(p['wy'])
+        if b is None:
+            continue
+        tail_pts.append((p['wx'], b['id']))
+        if len(tail_pts) > 6:
+            tail_pts.pop(0)
+        if last_band is not None and b['id'] != last_band['id']:
+            dy = b['y'] - last_band['y']
+            if dy > CHAIN_FALL_DY:
+                # 方向 = 该带末尾几个点的水平运动趋势
+                d = 0
+                seq = [wx for wx, bid in tail_pts if bid == last_band['id']]
+                if len(seq) >= 2:
+                    d = 1 if seq[-1] - seq[0] > 5 else (-1 if seq[-1] - seq[0] < -5 else 0)
+                add_edge(last_band['id'], b['id'], 'fall', x=last_pt['wx'],
+                         direction=d,
+                         verified=min(last_band['samples'], b['samples']) >= 4)
+            elif dy < -CHAIN_FALL_DY:
+                # 上行带变化：多半是绳/跳完成，仅标记（绳边已单独建）
+                pass
+        last_band = b
+        last_pt = p
+
     m['edges'] = edges
     # 6. 小地图标记 → 世界坐标 仿射标定（外观无关绝对定位的钥匙）
-    mm = fit_mm(track)
+    mm, mm_why = fit_mm(track)
     if mm:
         m['mm'] = mm
+    else:
+        m['mm_fail'] = mm_why
     return m
 
 
 def fit_mm(track, min_pts=30, max_err=80):
     """轨迹里的 (mm_x, mm_y) ↔ (world_x, foot world_y) 线性拟合。
-    返回 {'a','b','c','d','n','err'} 或 None（点太少/没移动/误差大）。"""
+    返回 ({'a','b','c','d','n','err'}, 失败原因|None)。"""
     pts = [p for p in track if p.get('mx') is not None and p.get('my') is not None]
     if len(pts) < min_pts:
-        return None
+        return None, f'too_few_points({len(pts)}<{min_pts})'
     mx = np.array([p['mx'] for p in pts], float)
     my = np.array([p['my'] for p in pts], float)
     wx = np.array([p['wx'] for p in pts], float)
     wy = np.array([p['wy'] for p in pts], float)
     if mx.std() < 30 or my.std() < 20:
-        return None   # 几乎没动 → 拟合无意义
+        return None, f'no_movement(std x={mx.std():.0f} y={my.std():.0f})'
     Ax = np.vstack([mx, np.ones(len(mx))]).T
     a, b = np.linalg.lstsq(Ax, wx, rcond=None)[0]
     Ay = np.vstack([my, np.ones(len(my))]).T
@@ -220,9 +252,9 @@ def fit_mm(track, min_pts=30, max_err=80):
     ex = float(np.abs(Ax @ [a, b] - wx).mean())
     ey = float(np.abs(Ay @ [c, d] - wy).mean())
     if ex > max_err or ey > max_err:
-        return None
+        return None, f'fit_error(x={ex:.0f} y={ey:.0f})'
     return {'a': float(a), 'b': float(b), 'c': float(c), 'd': float(d),
-            'n': len(pts), 'err': [round(ex, 1), round(ey, 1)]}
+            'n': len(pts), 'err': [round(ex, 1), round(ey, 1)]}, None
 
 
 def mm_to_world(m, mx, my):

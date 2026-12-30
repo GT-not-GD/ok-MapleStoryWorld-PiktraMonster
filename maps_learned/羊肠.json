@@ -1,0 +1,425 @@
+{
+ "map": "羊肠",
+ "alias": "羊肠",
+ "built": "2026-12-30 19:46:08",
+ "platforms": [
+  {
+   "id": "P1",
+   "y": 770.0,
+   "y_screen": 770,
+   "x0": 1010.0,
+   "x1": 1527.0,
+   "samples": 7
+  },
+  {
+   "id": "P2",
+   "y": 1054.5,
+   "y_screen": 1054.5,
+   "x0": 956.0,
+   "x1": 957.0,
+   "samples": 4
+  },
+  {
+   "id": "P3",
+   "y": 1261.0,
+   "y_screen": 608.0,
+   "x0": 1517.0,
+   "x1": 2626.0,
+   "samples": 8
+  },
+  {
+   "id": "P4",
+   "y": 1334.0,
+   "y_screen": 1055,
+   "x0": 1654.0,
+   "x1": 1654.0,
+   "samples": 1
+  },
+  {
+   "id": "P5",
+   "y": 1429.0,
+   "y_screen": 778,
+   "x0": 1696.0,
+   "x1": 2489.0,
+   "samples": 5
+  },
+  {
+   "id": "P6",
+   "y": 1552.0,
+   "y_screen": 1055,
+   "x0": 2244.0,
+   "x1": 2244.0,
+   "samples": 1
+  },
+  {
+   "id": "P7",
+   "y": 1706.0,
+   "y_screen": 1055,
+   "x0": 1575.0,
+   "x1": 2566.0,
+   "samples": 7
+  },
+  {
+   "id": "P8",
+   "y": 2039.0,
+   "y_screen": 827.0,
+   "x0": 1914.0,
+   "x1": 4294.0,
+   "samples": 24
+  },
+  {
+   "id": "P9",
+   "y": 2188.0,
+   "y_screen": 1055.0,
+   "x0": 2871.0,
+   "x1": 2873.0,
+   "samples": 6
+  },
+  {
+   "id": "P10",
+   "y": 2266.0,
+   "y_screen": 1055.0,
+   "x0": 1960.0,
+   "x1": 3879.0,
+   "samples": 30
+  }
+ ],
+ "ropes": [
+  {
+   "id": "R1",
+   "x": 1406.0,
+   "y_top": 344.0,
+   "y_bot": 1473.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R2",
+   "x": 1521.0,
+   "y_top": 1376.0,
+   "y_bot": 1473.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R3",
+   "x": 1620.0,
+   "y_top": 1158.0,
+   "y_bot": 1255.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R4",
+   "x": 1669.0,
+   "y_top": 1276.0,
+   "y_bot": 1373.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R5",
+   "x": 1778.5,
+   "y_top": 1158.0,
+   "y_bot": 1255.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R6",
+   "x": 1868.0,
+   "y_top": 1101.0,
+   "y_bot": 1263.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R7",
+   "x": 2073.0,
+   "y_top": 730.0,
+   "y_bot": 968.0,
+   "bottom_plat": "P2",
+   "top_plat": "P1",
+   "grab_fail": false
+  },
+  {
+   "id": "R8",
+   "x": 2152.0,
+   "y_top": 1090.0,
+   "y_bot": 1187.0,
+   "bottom_plat": "P3",
+   "top_plat": "P2",
+   "grab_fail": false
+  },
+  {
+   "id": "R9",
+   "x": 2484.0,
+   "y_top": 1155.0,
+   "y_bot": 1252.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R10",
+   "x": 2535.0,
+   "y_top": 1113.0,
+   "y_bot": 1210.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R11",
+   "x": 2707.0,
+   "y_top": 1842.0,
+   "y_bot": 1939.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  },
+  {
+   "id": "R12",
+   "x": 2888.0,
+   "y_top": 1164.0,
+   "y_bot": 1261.0,
+   "bottom_plat": null,
+   "top_plat": null,
+   "grab_fail": false
+  }
+ ],
+ "edges": [
+  {
+   "from": "P5",
+   "to": "P9",
+   "type": "fall",
+   "x": 2464.0,
+   "dir": 1,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P9",
+   "to": "P10",
+   "type": "fall",
+   "x": 2550.0,
+   "dir": -1,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P2",
+   "to": "P1",
+   "type": "rope",
+   "x": 2073.0,
+   "dir": 0,
+   "rope": "R7",
+   "verified": true
+  },
+  {
+   "from": "P1",
+   "to": "P2",
+   "type": "rope_down",
+   "x": 2073.0,
+   "dir": 0,
+   "rope": "R7",
+   "verified": false
+  },
+  {
+   "from": "P3",
+   "to": "P2",
+   "type": "rope",
+   "x": 2152.0,
+   "dir": 0,
+   "rope": "R8",
+   "verified": true
+  },
+  {
+   "from": "P2",
+   "to": "P3",
+   "type": "rope_down",
+   "x": 2152.0,
+   "dir": 0,
+   "rope": "R8",
+   "verified": false
+  },
+  {
+   "from": "P5",
+   "to": "P3",
+   "type": "jump",
+   "x": 2092.5,
+   "dir": 0,
+   "rope": null,
+   "verified": false
+  },
+  {
+   "from": "P10",
+   "to": "P8",
+   "type": "jump",
+   "x": 2919.5,
+   "dir": 0,
+   "rope": null,
+   "verified": false
+  },
+  {
+   "from": "P1",
+   "to": "P2",
+   "type": "fall",
+   "x": 1010.0,
+   "dir": 0,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P1",
+   "to": "P4",
+   "type": "fall",
+   "x": 1527.0,
+   "dir": 1,
+   "rope": null,
+   "verified": false
+  },
+  {
+   "from": "P4",
+   "to": "P5",
+   "type": "fall",
+   "x": 1654.0,
+   "dir": 0,
+   "rope": null,
+   "verified": false
+  },
+  {
+   "from": "P5",
+   "to": "P6",
+   "type": "fall",
+   "x": 1990.0,
+   "dir": 0,
+   "rope": null,
+   "verified": false
+  },
+  {
+   "from": "P6",
+   "to": "P7",
+   "type": "fall",
+   "x": 2244.0,
+   "dir": 0,
+   "rope": null,
+   "verified": false
+  },
+  {
+   "from": "P3",
+   "to": "P5",
+   "type": "fall",
+   "x": 2626.0,
+   "dir": 0,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P5",
+   "to": "P7",
+   "type": "fall",
+   "x": 2275.0,
+   "dir": -1,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P3",
+   "to": "P7",
+   "type": "fall",
+   "x": 1517.0,
+   "dir": 0,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P5",
+   "to": "P7",
+   "type": "fall",
+   "x": 1943.0,
+   "dir": 0,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P7",
+   "to": "P9",
+   "type": "fall",
+   "x": 2464.0,
+   "dir": 1,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P9",
+   "to": "P10",
+   "type": "fall",
+   "x": 2871.0,
+   "dir": 0,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P8",
+   "to": "P10",
+   "type": "fall",
+   "x": 1923.0,
+   "dir": 0,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P8",
+   "to": "P10",
+   "type": "fall",
+   "x": 2392.0,
+   "dir": 1,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P8",
+   "to": "P10",
+   "type": "fall",
+   "x": 4294.0,
+   "dir": 1,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P8",
+   "to": "P10",
+   "type": "fall",
+   "x": 3878.0,
+   "dir": 1,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P8",
+   "to": "P10",
+   "type": "fall",
+   "x": 3215.0,
+   "dir": -1,
+   "rope": null,
+   "verified": true
+  },
+  {
+   "from": "P8",
+   "to": "P10",
+   "type": "fall",
+   "x": 2498.0,
+   "dir": -1,
+   "rope": null,
+   "verified": true
+  }
+ ],
+ "mm_fail": "fit_error(x=516 y=140)"
+}

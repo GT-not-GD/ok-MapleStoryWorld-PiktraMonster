@@ -441,9 +441,9 @@ class PiktraGrindTask(TriggerTask, MovesMixin):
             return
         if self._cur_band_id is None:
             return
-        # 选目标：除当前带外最久没去过的
-        ids = [p['id'] for p in self._nav['platforms']]
-        cands = [i for i in ids if i != self._cur_band_id]
+        # 选目标：除当前带外最久没去过的（弱带=1-2 帧误检，不作为目的地）
+        cands = [p['id'] for p in self._nav['platforms']
+                 if p['id'] != self._cur_band_id and p.get('samples', 1) >= 3]
         if not cands:
             return
         target = min(cands, key=lambda i: self._band_visits.get(i, 0.0))

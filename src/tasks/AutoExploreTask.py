@@ -48,6 +48,7 @@ class AutoExploreTask(KeybindCalibrationTask, MovesMixin):
                             '（maps_learned/*.json）。建议从任意平台站定后启动')
         self.default_config.update({
             '最长勘探秒': 480,
+            '地图别名': '',   # 小地图名 OCR 失败时手动指定（决定存档名）
         })
         self.info_set('状态', '待机')
 
@@ -105,14 +106,20 @@ class AutoExploreTask(KeybindCalibrationTask, MovesMixin):
         self._cur_band = None
         self._out_dir = os.path.join('maps_out', time.strftime('%Y%m%d_%H%M%S'))
         os.makedirs(self._out_dir, exist_ok=True)
+        # 小地图取证帧（mm 标定失败时发我诊断）
+        self.next_frame()
+        if self.frame is not None:
+            cv2.imwrite(os.path.join(self._out_dir, 'mm_debug.png'), self.frame[:260, :440])
 
         self.info_set('状态', '落地检测…')
-        box = self.wait_landed(timeout=5.0)
+        box = self.wait_landed(timeout=8.0)
         if box is None:
-            # 诊断：info 栏会显示「匹配 player score=…」+ 存证截图
-            box = self.find_tpl('player')
+            # 兜底：外观无关级联（模板 → 名牌 → 小地图标记），不再信旧模板分数
+            self.next_frame()
+            box = self.player_any()
         if box is None:
-            self.info_set('状态', '失败：读不到玩家 — 看信息栏匹配分数（低=外观变了，截图发我）')
+            self.screenshot('cal_miss_player')
+            self.info_set('状态', '失败：模板/名牌/小地图都定位不到玩家 — 走到空地站好，截图发我')
             return
         self._live_band(self.foot_of(box), self._cam[0] + int(box.center()[0]))
 
@@ -154,6 +161,9 @@ class AutoExploreTask(KeybindCalibrationTask, MovesMixin):
     # ---------- 地图名 ----------
 
     def _map_alias(self):
+        manual = str(self.config.get('地图别名', '') or '').strip()
+        if manual:
+            return manual
         try:
             boxes = self.ocr(*MINIMAP_NAME_ROI, target_height=MINIMAP_NAME_HEIGHT)
             text = ' '.join(getattr(b, 'name', '') or '' for b in boxes or []).strip()
@@ -161,6 +171,21 @@ class AutoExploreTask(KeybindCalibrationTask, MovesMixin):
             self.log_error('map alias ocr', e)
             return 'unknown'
         if not text:
+            # 小 ROI 空（这张图的地图名不在该 ROI）→ 全屏 OCR 找已知地图名
+            # 实证：2026-12-30 全屏 OCR 抓到「哼歌羊肠小道」0.98
+            try:
+                boxes = self.ocr(0.0, 0.0, 1.0, 1.0)
+            except Exception as e:
+                self.log_error('map alias full ocr', e)
+                return 'unknown'
+            for b in boxes or []:
+                t = str(getattr(b, 'name', '') or '').strip()
+                if not t:
+                    continue
+                mod2 = match_map(t)
+                if mod2 is not None:
+                    self.log_info(f'地图名(全屏): {t} → {mod2.MAP_ALIASES[0]}')
+                    return mod2.MAP_ALIASES[0]
             return 'unknown'
         mod = match_map(text)
         if mod is not None:
@@ -365,6 +390,14 @@ class AutoExploreTask(KeybindCalibrationTask, MovesMixin):
 
     def _finish(self, alias):
         m = learned.build_map(self._track, self._rope_obs, name=alias, alias=alias)
+        # 定位来源诊断：标记兜底占比过高 = 模板全失配（外观变了）
+        n = max(1, len(self._track))
+        mm_share = sum(1 for p in self._track if p.get('src') == 'player_mm') / n
+        if mm_share > 0.5:
+            self.log_info(f'定位诊断: {mm_share:.0%} 的点来自小地图标记（模板全失配）'
+                          '—— 外观已变化，建议发一张全屏截图重建模板', notify=True)
+        if m.get('mm_fail'):
+            self.log_info(f'mm 标定失败: {m["mm_fail"]}（maps_out 里 mm_debug.png 发我）')
         # 合并勘探中验证的边（掉落边已由轨迹提取；这里补跳跃/爬绳实证）
         by_key = {(e['from'], e['to'], e['type'], int(e['x'] // 120)): e for e in m['edges']}
         for e in self._edges_verified:

@@ -41,6 +41,12 @@ key_config_option = ConfigOption('游戏按键', {
     '魔物3': 'f3',
 }, description='游戏内按键（校准任务自动回填；方向键为固定值不回填）')
 
+# 玩家名牌文字（外观无关定位的锚）：角色脚下黑色名牌上的名字。
+# 外观（服装/宠物/发型）全可自定义会变，名牌永远跟着角色 —— 定位终极兜底。
+# 注意：ConfigOption 第二参数必须是 dict（ok-script GlobalConfig 硬约束）
+name_config_option = ConfigOption('玩家名字', {'玩家名字': 'GT'},
+    description='你角色脚下名牌显示的名字（外观无关定位锚；改了名字就同步这里）')
+
 
 def make_bottom_right_black(frame):
     """可选：截图时遮住右下角 UID，防止 OCR 干扰。PIKTRA 若无 UID 可删。"""
@@ -61,7 +67,7 @@ config = {
     'debug': False,
     'gui': gui_config,
     'config_folder': 'configs',
-    'global_configs': [key_config_option],
+    'global_configs': [key_config_option, name_config_option],
     'screenshot_processor': make_bottom_right_black,
     'gui_icon': 'icons/icon.png',
     'wait_until_before_delay': 0,

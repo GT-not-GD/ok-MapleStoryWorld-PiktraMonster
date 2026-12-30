@@ -6,6 +6,7 @@ get_global_config。所有方法通过 self._key() 读「游戏按键」全局�
 绝不硬编码键位（用户会改键）。
 """
 import time
+import unicodedata
 
 import cv2
 import numpy as np
@@ -70,12 +71,56 @@ class MovesMixin:
             self.log_error('find player', e)
         return None
 
+    def find_name_tag(self, frame=None):
+        """找角色脚下名牌（黑色框 + 玩家名字）——外观无关的固定锚。
+        先在 hint 窗口内 OCR（快），没有 hint 才全屏 OCR（慢，一次性）。
+        返回名牌 Box 或 None。名牌是 Box：中心 x = 角色中心 x，顶边 ≈ 角色脚底。"""
+        name = ''
+        group = self.get_global_config('玩家名字')
+        if isinstance(group, dict):
+            name = str(group.get('玩家名字') or '').strip()
+        else:
+            name = str(group or '').strip()
+        if not name:
+            return None
+        norm = ''.join(c for c in unicodedata.normalize('NFKC', name)
+                       if c.isalnum()).lower()
+        if not norm:
+            return None
+        hint = getattr(self, '_player_hint', None)
+        if frame is None:
+            self.next_frame()
+            frame = self.frame
+        if frame is None:
+            return None
+        windows = []
+        if hint is not None:
+            windows.append((max(0, hint[0] - 330) / self.width,
+                            max(0, hint[1] - 330) / self.height,
+                            min(1.0, (hint[0] + 330) / self.width),
+                            min(1.0, (hint[1] + 330) / self.height)))
+        windows.append((0.0, 0.0, 1.0, 1.0))   # 全屏兜底
+        for x1, y1, x2, y2 in windows:
+            try:
+                boxes = self.ocr(x1, y1, x2, y2)
+            except Exception as e:
+                self.log_error('name tag ocr', e)
+                return None
+            for b in boxes or []:
+                text = ''.join(c for c in unicodedata.normalize('NFKC', str(getattr(b, 'name', '')))
+                               if c.isalnum()).lower()
+                if norm in text:
+                    return b
+            if hint is not None and len(windows) > 1:
+                continue   # hint 窗没找到 → 全屏再来一次
+        return None
+
     def player_any(self):
         """外观鲁棒的玩家定位级联：
-        player（全身含宠）→ player_head（纯头部，56px，换宠不影响）
-        → player_rope（挂绳姿态）→ 小地图黄点标记（完全外观无关）。
-        标记兜底返回近似 box（width/height=12）。"""
-        for name, hh in (('player', None), ('player_head', 56), ('player_rope', None)):
+        player（全身含宠，快通道）→ player_head（纯头部快通道）
+        → 名牌 OCR（外观无关固定锚）→ player_rope（挂绳姿态）
+        → 小地图黄点标记（外观无关粗定位）。"""
+        for name, hh in (('player', None), ('player_head', 56)):
             try:
                 hint = getattr(self, '_player_hint', None)
                 if hint is not None:
@@ -98,7 +143,35 @@ class MovesMixin:
                 continue
             except Exception as e:
                 self.log_error(f'find {name}', e)
-        # 最终兜底：小地图标记（外观无关）
+        # 名牌锚（外观无关）：名牌顶边 ≈ 脚底，中心 x = 角色中心 x
+        tag = self.find_name_tag()
+        if tag is not None:
+            cx = int(tag.center()[0])
+            top = int(tag.y)
+            self._player_hint = (cx, top)
+            try:
+                from ok.feature.Box import Box
+                return Box(cx - 10, top - 80, 20, 80, name='player_name')
+            except Exception:
+                pass
+        try:
+            hint = getattr(self, '_player_hint', None)
+            if hint is not None:
+                x1 = max(0.0, (hint[0] - 320) / self.width)
+                y1 = max(0.0, (hint[1] - 320) / self.height)
+                x2 = min(1.0, (hint[0] + 320) / self.width)
+                y2 = min(1.0, (hint[1] + 320) / self.height)
+                boxes = self.find_feature('player_rope', x=x1, y=y1, to_x=x2, to_y=y2)
+            else:
+                boxes = self.find_feature('player_rope', horizontal_variance=1.0,
+                                          vertical_variance=1.0)
+            if boxes:
+                b = boxes[0]
+                self._player_hint = (int(b.center()[0]), int(b.center()[1]))
+                return b
+        except Exception:
+            pass
+        # 最终兜底：小地图标记（外观无关粗定位）
         mm = self.minimap_player()
         if mm is not None:
             self._player_hint = (int(mm[0]), int(mm[1]))
@@ -204,6 +277,39 @@ class MovesMixin:
     def track_init(self):
         self._track = []
         self._rope_obs = []
+        self._mm_scroll = [0.0, 0.0]   # 小地图视口滚动累计（跟随式小地图）
+        self._prev_mm_roi = None
+
+    def _mm_scroll_update(self, frame):
+        """小地图内容帧间滚动 → 伪绝对 mm 坐标（标记不动的小地图也能标定）。
+        内容左移 sx = 视口右移 sx（地图像素）→ 累计 +sx。"""
+        if not hasattr(self, '_mm_scroll'):
+            self._mm_scroll = [0.0, 0.0]
+            self._prev_mm_roi = None
+        f = frame[:, :, :3] if frame.ndim == 3 else cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
+        fh, fw = f.shape[:2]
+        x1, y1, x2, y2 = MM_BOX
+        if fw != 1920 or fh != 1080:
+            x1, y1, x2, y2 = int(x1 * fw / 1920), int(y1 * fh / 1080), int(x2 * fw / 1920), int(y2 * fh / 1080)
+        roi = f[y1:y2, x1:x2]
+        prev = self._prev_mm_roi
+        self._prev_mm_roi = roi
+        if prev is None or prev.shape != roi.shape:
+            return
+        g1 = cv2.cvtColor(prev, cv2.COLOR_BGR2GRAY)
+        g2 = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+        h, w = g1.shape
+        mx0, my0 = w // 5, h // 5
+        tpl = g1[my0:h - my0, mx0:w - mx0]
+        if tpl.size == 0:
+            return
+        res = cv2.matchTemplate(g2, tpl, cv2.TM_CCOEFF_NORMED)
+        _, s, _, loc = cv2.minMaxLoc(res)
+        if s >= 0.60:
+            # (loc-m) = 内容在屏幕上的位移（负=左移）；内容左移 = 视口右移 =
+            # 地图像素坐标增加 → 伪绝对坐标取反累加
+            self._mm_scroll[0] -= (loc[0] - mx0)
+            self._mm_scroll[1] -= (loc[1] - my0)
 
     def track_point(self, box, state):
         if box is None:
@@ -211,10 +317,16 @@ class MovesMixin:
         px, py = int(box.center()[0]), self.foot_of(box)
         wx, wy = self.world_of(px, py)
         mm = getattr(self, '_last_mm', None)
+        if mm is not None:
+            sc = getattr(self, '_mm_scroll', [0.0, 0.0])
+            mx, my = sc[0] + mm[0], sc[1] + mm[1]
+        else:
+            mx = my = None
         self._track.append({'t': round(time.time(), 3), 'wx': round(wx, 1),
                             'wy': round(wy, 1), 'fy': int(py),
-                            'mx': round(mm[0], 1) if mm else None,
-                            'my': round(mm[1], 1) if mm else None,
+                            'mx': round(mx, 1) if mm else None,
+                            'my': round(my, 1) if mm else None,
+                            'src': getattr(box, 'name', '') or '',
                             'state': state})
 
     def track_rope(self, rope_box):
@@ -245,6 +357,7 @@ class MovesMixin:
             frame = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
         self.cam_update(frame[:, :, :3])
         self._last_mm = self.minimap_player(frame)   # 同帧标记（player_any 兜底复用）
+        self._mm_scroll_update(frame)                # 小地图视口滚动累计
         box = self.player_any()
         return frame, box
 
@@ -323,8 +436,10 @@ class MovesMixin:
         for b in boxes or []:
             self.track_rope(b)
 
-    def wait_landed(self, timeout=4.0, quiet_frames=7):
-        """等待落地（foot y 稳定 quiet_frames 帧）。返回最终 player box 或 None。"""
+    def wait_landed(self, timeout=6.0, quiet_frames=7):
+        """等待落地（foot y 稳定 quiet_frames 帧）。返回最终 player box 或 None。
+        名牌/小地图标记定位是强信号（外观无关、每帧必然可复现），
+        稳定帧数要求降到 4 —— 名牌 OCR 每帧 ~0.5-1s，7 帧会撑爆超时。"""
         stable = 0
         last = None
         t0 = time.time()
@@ -332,6 +447,9 @@ class MovesMixin:
             frame, box = self._frame()
             if box is not None:
                 foot = self.foot_of(box)
+                need = quiet_frames
+                if getattr(box, 'name', '') in ('player_name', 'player_mm'):
+                    need = min(need, 4)
                 if last is not None and abs(foot - last) <= 6:
                     state = 'ground'
                     stable += 1
@@ -340,7 +458,7 @@ class MovesMixin:
                     stable = 0
                 self.track_point(box, state)
                 last = foot
-                if stable >= quiet_frames:
+                if stable >= need:
                     return box
             elif frame is not None:
                 self._probe_rope_frame(frame)
